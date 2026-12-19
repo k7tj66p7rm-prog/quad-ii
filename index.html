@@ -79,6 +79,8 @@ sup{font-size:.62em;line-height:0}
 .pick button{flex:1;border-radius:22px;font:500 15px var(--font);background:var(--g3);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .pick .pf{background:var(--full);color:#141312;box-shadow:0 0 18px rgba(244,240,232,.22)}
 .pick .cur{outline:1.5px solid var(--i2);outline-offset:2px}
+.pick .px{flex:0 0 36px;border-radius:50%;background:transparent;color:var(--i3);font:300 22px/1 var(--font);box-shadow:none}
+.pick .pc{flex:0 0 auto;padding:0 12px;background:transparent;color:var(--i3);box-shadow:inset 0 0 0 1px var(--g4)}
 .dn{display:flex;justify-content:flex-end;margin-top:6px}
 .cap{height:36px;padding:0 16px;border-radius:18px;background:var(--g3);font:500 13px var(--font);color:var(--i2);display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .cap.hi{background:var(--full);color:#141312}
@@ -105,8 +107,8 @@ body.pad .tab{height:38px}
 .tab.on{background:rgba(255,255,255,.08);color:var(--i1)}
 #act{position:absolute;right:0;bottom:0;width:56px;height:56px;border-radius:28px;overflow:hidden;transition:width .66s var(--morph),height .66s var(--morph),bottom .66s var(--morph),top .66s var(--morph),border-radius .66s var(--morph),opacity .3s}
 body.pad #act{top:0;bottom:auto;width:50px;height:50px;right:-62px}
-#act.open{width:100%;height:330px;bottom:70px;border-radius:34px}
-body.pad #act.open{width:440px;height:340px;top:64px;right:-70px}
+#act.open{width:100%;height:430px;bottom:70px;border-radius:34px}
+body.pad #act.open{width:460px;height:440px;top:64px;right:-70px}
 #act.hide{opacity:0;pointer-events:none}
 #act .ic{position:absolute;right:0;bottom:0;width:56px;height:56px;display:grid;place-items:center;transition:opacity .25s}
 body.pad #act .ic{top:0;bottom:auto;width:50px;height:50px}
@@ -120,6 +122,10 @@ body.pad #act .ic{top:0;bottom:auto;width:50px;height:50px}
 #pn{position:absolute;inset:0;padding:18px 18px 14px;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;flex-direction:column;gap:10px}
 #act.open #pn{opacity:1;transition-delay:.22s;pointer-events:auto}
 .pa{display:flex;gap:8px;margin-top:auto;justify-content:flex-end}
+.ngh{font:500 17px var(--font);color:var(--i1);margin:2px 2px 0}
+.ngs{border-top:1px solid #2A2826;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.ngl{font:500 12px var(--font);color:var(--i3);letter-spacing:.02em}
+.ngd{font-size:12px;color:var(--i3);line-height:1.4}
 .pa button{height:44px;padding:0 20px;border-radius:22px;font:500 14px var(--font);background:var(--g3)}
 .pa .go{background:var(--full);color:#141312}
 .pa .go:disabled{opacity:.35}
@@ -173,7 +179,24 @@ body.pad #act .ic{top:0;bottom:auto;width:50px;height:50px}
 .ig .mk::after{width:22px;height:22px}
 .setl{font-size:12px;color:var(--i3);text-align:left}
 .setl.btn{color:var(--i2);text-decoration:underline;text-underline-offset:3px}
-.two{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:20px}
+.two{display:grid;grid-template-columns:184px minmax(0,1fr);gap:14px}
+.two>div>.small:first-child,.lwh{height:32px;display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px}
+.lr{height:56px;margin-bottom:4px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:20px;box-shadow:inset 0 0 0 1px #24221F}
+.lr .dl{font:500 13px var(--font);color:var(--i3);width:34px;white-space:nowrap}
+.lr .dots{display:flex;gap:5px;flex-wrap:wrap}
+.lr .mk{width:14px;height:14px;margin:0;pointer-events:none}.lr .mk::after{width:10px;height:10px}
+.rep{height:32px;padding:0 10px 0 12px;border-radius:16px;background:var(--g3);font:500 13px var(--font);color:var(--i1);display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .4s var(--morph)}
+.rep:active{transform:scale(.95)}
+.rep svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lwn{font-size:12px;line-height:1.45;color:var(--i3);margin:10px 6px 0}
+.chip.fresh{animation:fresh .9s var(--morph) both}
+@keyframes fresh{from{opacity:0;transform:translateX(-18px) scale(.9)}}
+.wseg{display:flex;padding:4px;border-radius:24px;background:var(--g1);box-shadow:inset 0 0 0 1px #24221F}
+.wseg button{height:40px;padding:0 18px;border-radius:20px;font:500 14px var(--font);color:var(--i3);transition:background .45s var(--settle),color .45s}
+.wseg .on{background:var(--g3);color:var(--i1);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px}
+.trh b{font-weight:500;color:var(--i1)}
+.tra{display:flex;gap:6px}
 .lw .pr{background:transparent;box-shadow:inset 0 0 0 1px var(--g3)}
 .lw .mk{width:26px;height:26px;margin:0}.lw .mk::after{width:18px;height:18px}
 .pr.target{box-shadow:inset 0 0 0 1.5px var(--i2);cursor:pointer}
@@ -200,6 +223,8 @@ body.pad #menu{display:block}
 #menu .mm button:hover{background:rgba(255,255,255,.06)}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);translate:-50% 20px;white-space:nowrap;opacity:0;z-index:30;padding:10px 16px;border-radius:20px;font-size:14px;transition:all .5s var(--settle);pointer-events:none}
 #toast.on{opacity:1;translate:-50% 0}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}
+#toast button{height:34px;padding:0 14px;border-radius:17px;background:var(--i1);color:#141312;font:500 13px var(--font)}
 body.pad #toast{bottom:24px}
 body.pad #toast.on{translate:-50% 0}
 .welcome{padding:30px 8px;max-width:420px}
@@ -338,12 +363,16 @@ function copyWeek(fromMon,toMon){
  const ops=[];
  for(let i=0;i<7;i++){const a=k(add(fromMon,i)),b=k(add(toMon,i));const have=placesOn(b).map(p=>p.goalId);
   placesOn(a).forEach(p=>{if(!have.includes(p.goalId)&&!goal(p.goalId).retiredAt){const id=place(p.goalId,b,p.anchor);ops.push(['places',id])}})}
- if(ops.length){undo=ops.map(([c,id])=>[c,id,null]);didChange(undo)}
- toast(ops.length?'Copied '+ops.length+' goal'+(ops.length>1?'s':''):'Nothing new to copy');render();logEv('copyWeek',{copied:ops.length});
+ const made=ops.map(([c,id])=>id);
+ if(ops.length){const u=ops.map(([c,id])=>[c,id,null]);ui.fresh=new Set(made);setTimeout(()=>{ui.fresh=null},1600);
+  toast(`Added ${ops.length} goal${ops.length>1?'s':''} from ${rangeT(fromMon)}`,{label:'Undo',fn:()=>{logEv('undo',{items:u.length,what:'copyWeek'});u.forEach(([c,id])=>del(c,id));render()}})}
+ else toast('Already matches last week');
+ render();logEv('copyWeek',{copied:ops.length});
 }
 
 /* ---------- toast ---------- */
-let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
+let tT;function toast(t,act){const e=$('toast');e.innerHTML=esc(t)+(act?`<button id="tAct">${esc(act.label)}</button>`:'');e.classList.toggle('act',!!act);e.classList.add('on');
+ if(act)$('tAct').onclick=()=>{act.fn();e.classList.remove('on')};clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),act?6000:2200)}
 
 /* ---------- action button ---------- */
 const I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23"/></svg>'};
@@ -365,7 +394,10 @@ function openPanel(kind){
   $('pn').innerHTML=`<span class="small" style="font-weight:500">Say or type today's log</span><input id="vin" autocomplete="off" placeholder="Gym full, legs. Mindfulness kept." enterkeyhint="done"><p class="small dim" style="margin:0">Use the keyboard's mic to dictate.</p><div class="prev" id="vprev"></div><div class="pa"><button id="vc">Cancel</button><button class="go" id="vl" disabled>Log</button></div>`;
   setTimeout(()=>$('vin')?.focus(),380);
  }else{
-  $('pn').innerHTML=`<span class="small" style="font-weight:500">New goal</span><input id="gn" autocomplete="off" placeholder="Name, such as Gym"><div class="seg" id="glev"><button data-l="2" class="on">Kept and Full</button><button data-l="1">One level</button></div><div class="seg" id="ganc">${ANCH.map((a,i)=>`<button data-a="${a}" class="${i===0?'on':''}">${a}</button>`).join('')}</div><div class="pa"><button id="vc">Cancel</button><button class="go" id="gs">Add goal</button></div>`;
+  $('pn').innerHTML=`<div class="ngh">New goal</div><input id="gn" autocomplete="off" placeholder="Name, such as Gym">
+   <div class="ngs"><div class="ngl">How it’s marked</div><div class="seg" id="glev"><button data-l="2" class="on">Kept and Full</button><button data-l="1">One level</button></div><div class="ngd" id="glevd">Two marks: Kept when you honoured it, Full when you went all the way.</div></div>
+   <div class="ngs"><div class="ngl">When</div><div class="seg" id="ganc">${ANCH.map((a,i)=>`<button data-a="${a}" class="${i===0?'on':''}">${a}</button>`).join('')}</div></div>
+   <div class="pa"><button id="vc">Cancel</button><button class="go" id="gs">Add goal</button></div>`;
   setTimeout(()=>$('gn')?.focus(),380);
  }
 }
@@ -414,7 +446,7 @@ function goalRow(p,opts={}){
  const sub=[p.anchor,p.note?'Note: '+p.note:''].filter(Boolean).join(' · ');
  return `<div class="gr ${pk?'picking':''}"><div class="info"><div class="n">${esc(g.name)}</div><small>${esc(sub)}</small></div>
  <button class="mk ${p.mark||''}" data-m="${p.id}" aria-label="${esc(g.name)}, ${p.anchor}, ${mkName(p.mark,g)}"></button>
- ${pk?`<div class="pick">${g.levels===1?`<button class="pf ${p.mark?'cur':''}" data-v="k" data-p="${p.id}">${p.mark?'Clear':'Done'}</button>`:`<button class="${p.mark==='k'?'cur':''}" data-v="k" data-p="${p.id}">Kept</button><button class="pf ${p.mark==='f'?'cur':''}" data-v="f" data-p="${p.id}">Full</button>`}</div>`:''}</div>`;
+ ${pk?`<div class="pick"><button class="px" data-px="1" aria-label="Close">×</button>${g.levels===1?`<button class="pf ${p.mark?'cur':''}" data-v="k" data-p="${p.id}">${p.mark?'Clear':'Done'}</button>`:`<button class="${p.mark==='k'?'cur':''}" data-v="k" data-p="${p.id}">Kept</button><button class="pf ${p.mark==='f'?'cur':''}" data-v="f" data-p="${p.id}">Full</button>${p.mark?`<button class="pc" data-v="${p.mark}" data-p="${p.id}" aria-label="Clear mark">Clear</button>`:''}`}</div>`:''}</div>`;
 }
 const dotsFor=dk=>placesOn(dk).map(p=>`<span class="${p.mark||''}"></span>`).join('');
 const evLines=dk=>S.days[dk]?.ev?`<div class="ev">${esc(S.days[dk].ev)}</div>`:'';
@@ -473,11 +505,12 @@ function padWeek(){
 function padPlan(){
  const m=add(mon(now0()),7*ui.planWeek),lm=add(m,-7);
  const days=[0,1,2,3,4,5,6].map(i=>add(m,i));
- let s=`<div class="phead"><div><div class="small">Plan</div><div class="t">${rangeT(m)}</div></div><div style="display:flex;gap:10px;align-items:center"><button class="cap" id="same" style="height:44px">Same as last week</button>${arrows('plan')}</div></div>`;
- s+=`<div class="two"><div class="lw"><div class="small" style="margin:0 4px 8px">Last week</div>${[0,1,2,3,4,5,6].map(i=>{const d=add(lm,i),dk=k(d);const ps=placesOn(dk);return `<div class="pr"><div class="prh"><span class="dl">${DNS[d.getDay()]} ${d.getDate()}</span><span class="chips">${ps.map(p=>`<span class="mk ${p.mark||''}" title="${esc(goal(p.goalId).name)}"></span>`).join('')||'<span class="small dim">—</span>'}</span></div></div>`}).join('')}</div>`;
- s+=`<div><div class="small" style="margin:0 4px 8px">${ui.planSel?'Tap a day to place '+esc(goal(ui.planSel)?.name):'This week’s plan'}</div>${days.map(d=>{const dk=k(d),ps=placesOn(dk);return `<div class="pr ${ui.planSel?'target':''}" data-tgt="${dk}"><div class="prh"><span class="dl">${DNS[d.getDay()]} ${d.getDate()}</span><span class="chips">${ps.map(p=>`<button class="chip ${ui.chipMenu===p.id?'sel':''}" data-cm="${p.id}">${esc(goal(p.goalId).name)} <span style="opacity:.6">· ${p.anchor}</span></button>`).join('')}</span>${S.days[dk]?.ev?`<span class="small dim">${esc(S.days[dk].ev)}</span>`:''}</div>${ps.some(p=>p.id===ui.chipMenu)?`<div class="amenu">${ANCH.map(a=>`<button class="chip ${S.places[ui.chipMenu].anchor===a?'sel':''}" data-anc="${a}">${a}</button>`).join('')}<button class="chip rm" data-rm="${ui.chipMenu}">Remove</button></div>`:''}</div>`}).join('')}</div></div>`;
+ const empty=!days.some(d=>placesOn(k(d)).length),lastHas=[0,1,2,3,4,5,6].some(i=>placesOn(k(add(lm,i))).length);
+ let s=`<div class="phead"><div><div class="small">Plan</div><div class="t">${rangeT(m)}</div></div><div class="wseg" role="tablist" aria-label="Week to plan"><button class="${ui.planWeek===0?'on':''}" data-pw="0">This week</button><button class="${ui.planWeek===1?'on':''}" data-pw="1">Next week</button></div></div>`;
+ s+=`<div class="two"><div class="lw"><div class="lwh"><span class="small">Last week</span>${lastHas?`<button class="rep" id="same" title="Puts last week’s goals on the same days. Nothing is removed.">Repeat <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`:''}</div>${[0,1,2,3,4,5,6].map(i=>{const d=add(lm,i),dk=k(d);const ps=placesOn(dk);return `<div class="lr"><span class="dl">${DNS[d.getDay()].slice(0,1)} ${d.getDate()}</span><span class="dots">${ps.map(p=>`<span class="mk ${p.mark||''}" title="${esc(goal(p.goalId).name)}"></span>`).join('')}</span></div>`}).join('')}${lastHas?`<p class="lwn">Repeat copies these goals onto the same days of ${rangeT(m)}. Nothing is removed.</p>`:''}</div>`;
+ s+=`<div><div class="small" style="margin:0 4px 8px">${ui.planSel?'Tap days to place '+esc(goal(ui.planSel)?.name):(ui.planWeek===0?'This week':'Next week')+(empty?' · nothing planned yet':'')}</div>${days.map(d=>{const dk=k(d),ps=placesOn(dk);return `<div class="pr ${ui.planSel?'target':''}" data-tgt="${dk}"><div class="prh"><span class="dl">${DNS[d.getDay()]} ${d.getDate()}</span><span class="chips">${ps.map(p=>`<button class="chip ${ui.chipMenu===p.id?'sel':''} ${ui.fresh?.has(p.id)?'fresh':''}" data-cm="${p.id}">${esc(goal(p.goalId).name)} <span style="opacity:.6">· ${p.anchor}</span></button>`).join('')}</span>${S.days[dk]?.ev?`<span class="small dim">${esc(S.days[dk].ev)}</span>`:''}</div>${ps.some(p=>p.id===ui.chipMenu)?`<div class="amenu">${ANCH.map(a=>`<button class="chip ${S.places[ui.chipMenu].anchor===a?'sel':''}" data-anc="${a}">${a}</button>`).join('')}<button class="chip rm" data-rm="${ui.chipMenu}">Remove</button></div>`:''}</div>`}).join('')}</div></div>`;
  const g=ui.planSel&&goal(ui.planSel);
- s+=`<div class="tray"><span class="small">Goals · tap one, then tap a day. Tap it again to edit.</span><div class="chips">${activeGoals().map(x=>`<button class="chip ${ui.planSel===x.id?'sel':''}" data-sel="${x.id}">${esc(x.name)}</button>`).join('')}</div>${ui.editGoal&&g?`<div class="edit"><input id="eName" value="${esc(g.name)}" aria-label="Goal name"><div class="seg" id="eLev"><button data-l="2" class="${g.levels!==1?'on':''}">Kept and Full</button><button data-l="1" class="${g.levels===1?'on':''}">One level</button></div><button class="cap" id="eRetire">Retire goal</button></div>`:''}</div>`;
+ s+=`<div class="tray"><div class="trh"><span class="small">${g?`Placing <b>${esc(g.name)}</b>. Tap days above, then Done.`:'Goals · tap one, then tap the days it belongs on.'}</span>${g?`<span class="tra"><button class="cap" id="eTog">${ui.editGoal?'Close edit':'Edit goal'}</button><button class="cap hi" id="selDone">Done</button></span>`:''}</div><div class="chips">${activeGoals().map(x=>`<button class="chip ${ui.planSel===x.id?'sel':''}" data-sel="${x.id}" aria-pressed="${ui.planSel===x.id}">${esc(x.name)}</button>`).join('')}</div>${ui.editGoal&&g?`<div class="edit"><input id="eName" value="${esc(g.name)}" aria-label="Goal name"><div class="seg" id="eLev"><button data-l="2" class="${g.levels!==1?'on':''}">Kept and Full</button><button data-l="1" class="${g.levels===1?'on':''}">One level</button></div><button class="cap" id="eRetire">Retire goal</button></div>`:''}</div>`;
  return s;
 }
 /* pad past */
@@ -501,6 +534,7 @@ $('view').addEventListener('click',e=>{
  if(t.id==='wSample'){loadSample();return}
  if(t.id==='wNew'){openPanel('goal');return}
  if(d.m){if(ui.picking===d.m)logEv('pickCancel',{ms:Date.now()-pickAt});ui.picking=ui.picking===d.m?null:d.m;if(ui.picking){pickAt=Date.now();logEv('pickOpen',{place:d.m})}ui.chipMenu=null;render();clearTimeout(pickT);pickT=setTimeout(()=>{if(ui.picking){logEv('pickTimeout',{place:ui.picking});ui.picking=null;render()}},3500);return}
+ if(d.px){logEv('pickCancel',{how:'close'});ui.picking=null;render();return}
  if(d.v){setMark(d.p,d.v,'tap');return}
  if(d.settle){settle(d.settle);return}
  if(t.id==='upT'){ui.upOpen=!ui.upOpen;logEv('restOfWeek',{open:ui.upOpen});t.closest('.up').classList.toggle('open',ui.upOpen);t.setAttribute('aria-expanded',ui.upOpen);return}
@@ -510,7 +544,10 @@ $('view').addEventListener('click',e=>{
  if(d.cm){ui.chipMenu=ui.chipMenu===d.cm?null:d.cm;render();return}
  if(d.rm){removePlace(d.rm);ui.chipMenu=null;render();return}
  if(d.anc){const p=S.places[ui.chipMenu];logEv('reanchor',{goal:goal(p.goalId).name,from:p.anchor,to:d.anc,date:p.date});put('places',p.id,{...p,anchor:d.anc});render();return}
- if(d.sel){if(ui.planSel===d.sel){ui.editGoal=!ui.editGoal}else{ui.planSel=d.sel;ui.editGoal=false}render();return}
+ if(d.sel){if(ui.planSel===d.sel){ui.planSel=null;ui.editGoal=false;logEv('deselect',{how:'chip'})}else{ui.planSel=d.sel;ui.editGoal=false}render();return}
+ if(t.id==='selDone'){ui.planSel=null;ui.editGoal=false;logEv('deselect',{how:'done'});render();return}
+ if(t.id==='eTog'){ui.editGoal=!ui.editGoal;render();return}
+ if(d.pw!=null){const v=+d.pw;if(ui.planWeek!==v){ui.planWeek=v;ui.chipMenu=null;logEv('weekNav',{view:'plan',offset:v});render(1)}return}
  if(d.tgt&&ui.planSel&&!e.target.closest('button,input')){place(ui.planSel,d.tgt);render();return}
  if(t.id==='same'){const tm=isPad()?add(mon(now0()),7*ui.planWeek):add(mon(now0()),7);copyWeek(add(tm,-7),tm);return}
  if(d.jump){if(d.jump==='pad')ui.padWeek=0;else ui.planWeek=1;ui.chipMenu=null;render(1);logEv('jumpToNow',{view:d.jump});return}
@@ -537,7 +574,7 @@ act.addEventListener('click',e=>{
  if(e.target.closest('#gs')){const n=$('gn').value.trim();if(!n){$('gn').focus();return}
   const lv=+($('glev').querySelector('.on')?.dataset.l||2),an=$('ganc').querySelector('.on')?.dataset.a||'Morning';
   const id=uid('g');put('goals',id,{id,name:n,levels:lv,anchor:an,createdAt:new Date().toISOString()});closePanel();toast('Added '+n);render();logEv('goalAdd',{goal:n,levels:lv,anchor:an,totalGoals:activeGoals().length});return}
- const sb=e.target.closest('.seg button');if(sb){sb.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===sb));return}
+ const sb=e.target.closest('.seg button');if(sb){sb.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===sb));if(sb.parentElement.id==='glev'&&$('glevd'))$('glevd').textContent=sb.dataset.l==='1'?'One mark: Done.':'Two marks: Kept when you honoured it, Full when you went all the way.';return}
  if(act.classList.contains('open'))return;
  if(actMode==='undo'){doUndo();return}
  if(actMode==='ok')return;
@@ -547,7 +584,10 @@ act.addEventListener('input',e=>{if(e.target.id!=='vin')return;vinEdits++;const 
  $('vprev').innerHTML=r.out.map(x=>{const p=S.places[x.pid],g=goal(p.goalId);return `<div class="gr"><div class="info"><div class="n">${esc(g.name)}</div><small>${x.note?'Note: '+esc(x.note):mkName(x.mark,g)}</small></div><span class="mk ${x.mark}"></span></div>`}).join('')+r.unclear.map(u=>`<div class="small" style="padding:4px 0">Not sure about “${esc(u)}”. Edit the words above.</div>`).join('');
  $('vl').disabled=!r.out.length});
 act.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if((e.key==='Enter'||e.key===' ')&&e.target===act){e.preventDefault();act.click()}if(e.key==='Enter'&&e.target.id==='vin'&&!$('vl').disabled)$('vl').click()});
-document.addEventListener('pointerdown',e=>{if(ui.panel&&!act.contains(e.target))closePanel();if(ui.menu&&!$('menu').contains(e.target)){ui.menu=false;$('menu').classList.remove('open')}});
+document.addEventListener('pointerdown',e=>{
+ if(ui.picking&&!e.target.closest('.pick,[data-m]')){logEv('pickCancel',{how:'outside'});ui.picking=null;render()}
+ if(ui.planSel&&!e.target.closest('.tray,.pr.target,#act,.amenu,#menu,#toast')){ui.planSel=null;ui.editGoal=false;logEv('deselect',{how:'outside'});render()}
+ if(ui.panel&&!act.contains(e.target))closePanel();if(ui.menu&&!$('menu').contains(e.target)){ui.menu=false;$('menu').classList.remove('open')}});
 $('mb').addEventListener('click',()=>{ui.menu=!ui.menu;$('menu').classList.toggle('open',ui.menu)});
 $('mSample').addEventListener('click',()=>{loadSample();ui.menu=false;$('menu').classList.remove('open')});
 $('mExport').addEventListener('click',async()=>{flush();let log=[];try{if(db){const q=await db.collection('log').get();log=q.docs.map(d=>d.data())}else log=JSON.parse(localStorage.getItem(LS+'log')||'[]')}catch(_){}
