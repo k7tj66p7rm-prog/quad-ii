@@ -77,12 +77,13 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .addsec{align-self:start;justify-self:start;height:36px;padding:0 14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--g4);font:500 13px var(--font);color:var(--i2);transition:opacity .5s var(--settle)}
 
 /* goal rows and marks */
-.gr{display:flex;align-items:flex-start;gap:4px;min-height:44px;transition:opacity .4s var(--settle)}
-.gr .info{flex:1;padding:11px 0;transition:opacity .35s var(--settle),filter .35s}
+.gr{display:flex;align-items:center;gap:4px;min-height:58px;transition:opacity .4s var(--settle)}
+.gr .info{flex:1;min-width:0;padding:8px 0;transition:opacity .35s var(--settle),filter .35s}
 .gr .n{font:400 17px/22px var(--font);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-.gr .tag{white-space:nowrap;font:400 12px var(--font);color:var(--i3);margin-left:6px}
+.gr .sub{display:block;font:400 13px/18px var(--font);color:var(--i2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk.narrowcols .ce:not(.wide) .gr .n{font-size:15px;line-height:20px}
-.wk.narrowcols .ce:not(.wide) .gr .info{padding:12px 0}
+.wk.narrowcols .ce:not(.wide) .gr .sub{font-size:12px;line-height:16px}
+.wk.narrowcols .ce:not(.wide) .gr{min-height:54px}
 .wk.narrowcols .ce:not(.wide) .gr .mk{margin-left:-6px}
 .gr .note{display:block;font:400 13px/18px var(--font);color:var(--i3);margin-top:2px}
 .gr.picking .n{color:var(--i1)}
@@ -451,7 +452,7 @@ function geometry(){
  const cols=[0,1,2,3,4,5].map(c=>Math.floor(ui.open===c?unit*wOpen:unit));
  return{labelW,cols,small:Math.min(...cols.filter((_,i)=>i!==ui.open))<150};
 }
-function goalH(p,c,colW,open){const g=goal(p.goalId),txt=g.name+(c===5?' Sat':''),small=G0.small&&!open,lh=small?20:22;const n=Math.min(2,lines(txt,colW-12-(small?42:48),small?F15:F17));return lh*n+(small?24:22)+(open&&p.note?20:0)}
+function goalH(p,c,colW,open){const g=goal(p.goalId),small=G0.small&&!open,lh=small?20:22;const n=Math.min(2,lines(g.name,colW-12-(small?42:48),small?F15:F17));return lh*n+(small?34:36)}
 function evH(e,colW,open){return open?18*Math.min(3,lines(e.title+' '+span(e)+(e.date?' Sun':''),colW-12-23,F13))+2:20}
 function cellModel(c,x,colW,rowH,open){
  const goals=[],evs=[];
@@ -538,11 +539,12 @@ function cellHTML(c,x,md,tk,pos){
 }
 function goalRow(p,o={}){
  const g=goal(p.goalId),pk=ui.picking===p.id,mark=p.mark||'';
- const tag=o.tag?`<span class="tag">${o.tag}</span>`:'';
- const note=o.open&&p.note?`<span class="note">${esc(p.note)}</span>`:'';
- if(o.fixing)return `<div class="gr ${ui.fresh?.has(p.id)?'fresh':''}" data-pl="${p.id}"><div class="info"><div class="n">${esc(g.name)}${tag}<span class="md ${mark}"></span></div></div><button class="gx" data-rm="${p.id}" aria-label="Remove ${esc(g.name)}">${X}</button></div>`;
- return `<div class="gr ${pk?'picking':''} ${ui.sel===p.goalId?'mine':''} ${ui.fresh?.has(p.id)?'fresh':''}" data-pl="${p.id}"><div class="info"><div class="n">${esc(g.name)}${tag}</div>${note}</div><button class="mk ${mark}" data-m="${p.id}" aria-label="${esc(g.name)}: ${mark==='f'?'Full':mark==='k'?(g.levels===1?'Done':'Kept'):'not marked'}"></button></div>`;
+ const subTxt=[o.tag,p.note].filter(Boolean).join(' · ');
+ const sub=`<span class="sub">${subTxt?esc(subTxt):'&nbsp;'}</span>`;
+ if(o.fixing)return `<div class="gr ${ui.fresh?.has(p.id)?'fresh':''}" data-pl="${p.id}"><div class="info"><div class="n">${esc(g.name)}<span class="md ${mark}"></span></div>${sub}</div><button class="gx" data-rm="${p.id}" aria-label="Remove ${esc(g.name)}">${X}</button></div>`;
+ return `<div class="gr ${pk?'picking':''} ${ui.sel===p.goalId?'mine':''} ${ui.fresh?.has(p.id)?'fresh':''}" data-pl="${p.id}"><div class="info"><div class="n">${esc(g.name)}</div>${sub}</div><button class="mk ${mark}" data-m="${p.id}" aria-label="${esc(g.name)}: ${mark==='f'?'Full':mark==='k'?(g.levels===1?'Done':'Kept'):'not marked'}"></button></div>`;
 }
+
 const evLine=(e,o)=>`<div class="ev ${o.open?'open':''}"><span>${esc(e.title)}${o.tag?' · '+o.tag:''}${o.open?' · '+span(e):''}</span></div>`;
 function dayFoot(dk,we){
  const st=settled(dk)&&placesOn(dk).length;
