@@ -49,14 +49,20 @@ Streaks, scores, badges, percentages, totals, progress bars, encouragement, "wel
 ### Two live versions of the app (same site)
 | Address | What it is | Storage key |
 |---|---|---|
-| https://k7tj66p7rm-prog.github.io/quad-ii/ | **Main app**: the older 3-page design (Week, Plan, Past). What the user has on their iPad Home Screen. | `localStorage['q2']` |
-| https://k7tj66p7rm-prog.github.io/quad-ii/next/ | **Preview**: the new **one-page week**. This is the direction we're going. Separate data. | `q2next`, settings in `q2next.settings` |
+| https://k7tj66p7rm-prog.github.io/quad-ii/ | **Main app**: the one-page week (since December 2026). What the user has on their iPad Home Screen. | `localStorage['q2']` |
+| https://k7tj66p7rm-prog.github.io/quad-ii/next/ | Former preview address; now forwards to the main app. | (old `q2next` data carried over once) |
 | https://k7tj66p7rm-prog.github.io/quad-ii/original/ | **Original design, frozen**: a copy of the main app kept as the golden standard for look and feel. No service worker. Shares the main app's data. | `q2` |
 
 - The preview is linked from the main app's ··· menu ("Try the one-page week (preview)").
 - Its own ··· menu has "Bring in my goals from the main app", which copies goals, placements and day notes from `q2`, mapping old time anchors to the new sections.
 - **Latest commit:** `6067a1a` "Rebuild one-page week preview from the main app". The preview was rebuilt by **copying the main app** and changing only the structure, after the first preview's visual quality failed (see §5).
 - **Status:** tested headless at full iPad size (empty / typical / busy, plus every interaction): no errors. **Not yet tried by the user on the real iPad.** The user's verdict on the rebuild is still pending.
+
+### December 2026: the one-page week is now the main app
+- The user approved the rebuilt design on the iPad and asked for it to replace the old app. `index.html` at the root **is now the one-page week**, reading the real data in `localStorage['q2']` (settings in `q2.settings`). The old 3-page app is retired; a frozen copy stays at `/original/` for reference only.
+- `/next/` now just forwards to the root, so old bookmarks still work. On first open, if `q2` held only sample goals and the preview (`q2next`) had real ones, the preview's week is carried over once (flag `q2.fromNext`).
+- The day's calendar line (`days[date].ev`, e.g. "Shift 9:00–5:30") shows under the day name and is edited in the opened day. The placeholder sample calendar is gone.
+- Inside the week grid the app uses the original design's scale (14px names, 12px line beneath, 22px circles in 36px targets, flat cells, 6px gaps, rows not stretched); everything else follows DESIGN-LANGUAGE.md. Service worker `q2-v7`.
 
 ### December 2026: preview rebuilt to the brief
 - After a critical design pass (`context/FINDINGS-BANK.md`, about 95 findings), the user decided: **follow DESIGN-LANGUAGE.md everywhere**, even where the main app breaks it, and keep the main app's look as the golden standard (archived at `/original/`).
