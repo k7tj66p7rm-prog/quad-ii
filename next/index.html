@@ -58,33 +58,28 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .swap{animation:fade .45s var(--settle)}
 
 /* the week grid: columns and rows are set in px by layout() so they can Settle */
-.wk{display:grid;gap:8px;transition:grid-template-columns .56s var(--settle),grid-template-rows .56s var(--settle);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wk{display:grid;gap:6px;transition:grid-template-columns .56s var(--settle),grid-template-rows .56s var(--settle);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wk [data-col]{transition:opacity .5s var(--settle),transform .3s var(--settle)}
-.hd{align-self:end;padding:0 12px 8px;display:flex;flex-direction:column;gap:2px;cursor:pointer;touch-action:manipulation}
-.hd b{font:500 15px/20px var(--font);color:var(--i2);white-space:nowrap;transition:color .4s}
+.hd{align-self:end;padding:4px 8px 8px;display:flex;flex-direction:column;gap:2px;cursor:pointer;touch-action:manipulation}
+.hd b{font:500 14px/18px var(--font);color:var(--i2);white-space:nowrap;transition:color .4s}
 .hd .sub{font:400 12px/16px var(--font);color:var(--i3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
 .hd.now b{color:var(--i1)}
-.rl{font:500 13px/18px var(--font);color:var(--i2);padding-top:17px;cursor:pointer;touch-action:none;transition:color .3s,opacity .5s var(--settle)}
+.rl{font:400 13px/18px var(--font);color:var(--i3);padding-top:14px;cursor:pointer;touch-action:none;transition:color .3s,opacity .5s var(--settle)}
 .rl.editing{color:var(--i1)}
 .rl.lifting{opacity:.3}
-.ce{position:relative;border-radius:16px;background:var(--card);box-shadow:var(--hair);padding:4px 0 4px 12px;overflow:hidden;cursor:pointer;touch-action:manipulation}
-.ce.work{background:linear-gradient(#1D1C1A,#191816)}
+.ce{position:relative;border-radius:16px;background:#191816;padding:4px 10px;overflow:hidden;cursor:pointer;touch-action:manipulation}
 .ce::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--raised);box-shadow:var(--hair2);opacity:0;transition:opacity .5s var(--settle);pointer-events:none}
-.ce.now::before{opacity:.55}
+.ce.now::before{opacity:.6}
 .ce>*{position:relative}
 .ce.settled .gr .info,.ce.settled .ev{opacity:.72}
 .ce.fadein>*{animation:fade .45s var(--settle) both}
 .addsec{align-self:start;justify-self:start;height:36px;padding:0 14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--g4);font:500 13px var(--font);color:var(--i2);transition:opacity .5s var(--settle)}
 
 /* goal rows and marks */
-.gr{display:flex;align-items:center;gap:4px;min-height:58px;transition:opacity .4s var(--settle)}
-.gr .info{flex:1;min-width:0;padding:8px 0;transition:opacity .35s var(--settle),filter .35s}
-.gr .n{font:400 17px/22px var(--font);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-.gr .sub{display:block;font:400 13px/18px var(--font);color:var(--i2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wk.narrowcols .ce:not(.wide) .gr .n{font-size:15px;line-height:20px}
-.wk.narrowcols .ce:not(.wide) .gr .sub{font-size:12px;line-height:16px}
-.wk.narrowcols .ce:not(.wide) .gr{min-height:54px}
-.wk.narrowcols .ce:not(.wide) .gr .mk{margin-left:-6px}
+.gr{display:flex;align-items:center;gap:4px;min-height:46px;transition:opacity .4s var(--settle)}
+.gr .info{flex:1;min-width:0;padding:6px 0;transition:opacity .35s var(--settle),filter .35s}
+.gr .n{font:400 14px/17px var(--font);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.gr .sub{display:block;font:400 12px/15px var(--font);color:var(--i2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr .note{display:block;font:400 13px/18px var(--font);color:var(--i3);margin-top:2px}
 .gr.picking .n{color:var(--i1)}
 .gr.fresh{animation:rise .56s var(--settle) both}
@@ -93,6 +88,11 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .mk.k::after{background:var(--kept);box-shadow:0 0 14px 0 rgba(156,150,141,.22)}
 .mk.f::after{background:var(--full);box-shadow:0 0 16px 1px rgba(244,240,232,.28)}
 .mk.pop::after{animation:pop .9s ease-out}
+.wk .mk{width:36px;height:36px;margin-right:-6px}
+.wk .mk::after{width:22px;height:22px}
+.wk .gx{width:36px;height:36px;margin-right:-6px}
+.wk .gx::before{width:22px;height:22px}
+.wk .gx svg{width:10px;height:10px}
 .md{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:8px;vertical-align:2px;box-shadow:inset 0 0 0 1px #57534D}
 .md.k{background:var(--kept);box-shadow:none}.md.f{background:var(--full);box-shadow:0 0 6px rgba(244,240,232,.45)}
 .gx{width:44px;height:44px;flex:none;display:grid;place-items:center}
@@ -100,13 +100,13 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .gx svg{position:relative;width:12px;height:12px;stroke:var(--i2);stroke-width:2;stroke-linecap:round;fill:none}
 
 /* events: a quiet line, never something to tick */
-.ev{display:flex;gap:8px;font:400 13px/18px var(--font);color:var(--i3);padding:1px 12px 1px 0}
+.ev{display:flex;gap:8px;font:400 12px/17px var(--font);color:var(--i3);padding:1px 0}
 .ev::before{content:"";flex:none;width:3px;border-radius:2px;background:var(--g4)}
 .ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev.open span{white-space:normal}
-.ce>.ev:first-child{margin-top:12px}
+.ce>.ev:first-child{margin-top:10px}
 .more{display:block;text-align:left;font:400 12px/20px var(--font);color:var(--i2)}
-.plus{position:absolute!important;right:14px;bottom:8px;font:400 17px/1 var(--font);color:var(--i3);opacity:0;transition:opacity .35s var(--settle);pointer-events:none}
+.plus{position:absolute!important;right:12px;bottom:6px;font:400 17px/1 var(--font);color:var(--i3);opacity:0;transition:opacity .35s var(--settle);pointer-events:none}
 
 /* states set on the grid itself, so they can transition (rules per column are added by script) */
 .wk[data-placing] .ce{cursor:copy}
@@ -145,7 +145,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .hint{font:400 12px/16px var(--font);color:var(--i3);padding:4px 12px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;transition:opacity .5s var(--settle)}
 .chips.off{opacity:.38;pointer-events:none}
-.chip{position:relative;height:36px;padding:0 14px;border-radius:18px;background:var(--g3);box-shadow:var(--hair);font:500 15px var(--font);color:var(--i1);display:inline-flex;align-items:center;gap:8px;max-width:260px;transition:background .4s var(--settle),color .4s,transform .3s var(--settle)}
+.chip{position:relative;height:36px;padding:0 14px;border-radius:18px;background:var(--g3);box-shadow:var(--hair);font:500 13px var(--font);color:var(--i1);display:inline-flex;align-items:center;gap:8px;max-width:260px;transition:background .4s var(--settle),color .4s,transform .3s var(--settle)}
 .chip::after{content:"";position:absolute;inset:-4px 0}
 .chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip .cnt{display:inline-flex;gap:3px;flex:none}
@@ -444,22 +444,22 @@ let nonRowH=470;
 const meas=document.createElement('canvas').getContext('2d');
 function lines(text,w,font){meas.font=font;const words=String(text).split(/\s+/);let n=1,line=0;const sp=meas.measureText(' ').width;
  for(const wd of words){const ww=meas.measureText(wd).width;if(line&&line+sp+ww>w){n++;line=ww}else line=line?line+sp+ww:ww;if(ww>w)n+=Math.floor(ww/w)}return n}
-const F15='15px -apple-system,"SF Pro Text",Inter,system-ui',F17='17px -apple-system,"SF Pro Text",Inter,system-ui',F13='13px -apple-system,"SF Pro Text",Inter,system-ui';
+const F14='14px -apple-system,"SF Pro Text",Inter,system-ui',F12='12px -apple-system,"SF Pro Text",Inter,system-ui',F15='15px -apple-system,"SF Pro Text",Inter,system-ui',F17='17px -apple-system,"SF Pro Text",Inter,system-ui',F13='13px -apple-system,"SF Pro Text",Inter,system-ui';
 let G0={small:false};
 function geometry(){
- const vw=document.documentElement.clientWidth,tight=vw<1000,cw=Math.min(vw,1280)-(tight?40:64),labelW=tight?68:88,gap=8;
+ const vw=document.documentElement.clientWidth,tight=vw<1000,cw=Math.min(vw,1280)-(tight?40:64),labelW=tight?72:96,gap=6;
  const wOpen=1.6,free=cw-labelW-6*gap,unit=free/(5+(ui.open!=null?wOpen:1));
  const cols=[0,1,2,3,4,5].map(c=>Math.floor(ui.open===c?unit*wOpen:unit));
  return{labelW,cols,small:Math.min(...cols.filter((_,i)=>i!==ui.open))<150};
 }
-function goalH(p,c,colW,open){const g=goal(p.goalId),small=G0.small&&!open,lh=small?20:22;const n=Math.min(2,lines(g.name,colW-12-(small?42:48),small?F15:F17));return lh*n+(small?34:36)}
-function evH(e,colW,open){return open?18*Math.min(3,lines(e.title+' '+span(e)+(e.date?' Sun':''),colW-12-23,F13))+2:20}
+function goalH(p,c,colW,open){const g=goal(p.goalId);const n=Math.min(2,lines(g.name,colW-20-34,F14));return 17*n+29}
+function evH(e,colW,open){return open?17*Math.min(3,lines(e.title+' '+span(e)+(e.date?' Sun':''),colW-20-11,F12))+2:19}
 function cellModel(c,x,colW,rowH,open){
  const goals=[],evs=[];
  colDays(c).forEach(dk=>{placesOn(dk).filter(p=>secOf(p)===x.id).forEach(p=>goals.push({p,dk,h:goalH(p,c,colW,open)}));
   eventsOn(dk).filter(e=>e.cal!=='work'&&evSec(e)===x.id).forEach(e=>evs.push({e,dk,h:evH(e,colW,open)}))});
  const all=[...goals.map(g=>({...g,kind:'g'})),...evs.map(e=>({...e,kind:'e'}))];
- const first=a=>a.kind==='e'?a.h+12:a.h;
+ const first=a=>a.kind==='e'?a.h+10:a.h;
  const need=all.length?(open?8+all.reduce((s,a,i)=>s+(i?a.h:first(a)),0):8+first(all[0])+(all.length>1?20:0)):0;
  if(open||!all.length)return{shown:all,hidden:0,need};
  const avail=rowH-8;let used=0;const shown=[];
@@ -482,7 +482,7 @@ function render(){
  if(!isPad()){$('view').innerHTML=`<div class="narrow"><p>The one-page week is built for iPad first. Open it on your iPad, or go back to the main app here.</p><button class="cap lg" id="nBack">Back to the main app</button></div>`;return}
  const old=$('view').querySelector('.wk'),oldCols=old?.style.gridTemplateColumns,oldRows=old?.style.gridTemplateRows,oldAttrs=old?{open:old.dataset.open,fix:old.dataset.fix,placing:old.dataset.placing}:null;
  const G=geometry();G0=G;const m=weekMon(),tk=TK(),secs=sections();
- const k1=Math.max(.72,Math.min(2.1,(innerHeight-nonRowH)/secs.reduce((s,x)=>s+ROWH[x.size],0)));
+ const k1=Math.max(.72,Math.min(1,(innerHeight-nonRowH)/secs.reduce((s,x)=>s+ROWH[x.size],0)));
  /* cell models and row heights */
  const model={},rowPx=secs.map(x=>{let h=Math.round(ROWH[x.size]*k1);
   [0,1,2,3,4,5].forEach(c=>{const md=cellModel(c,x,G.cols[c],h,ui.open===c);model[x.id+c]=md;h=Math.max(h,md.need)});
