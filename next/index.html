@@ -52,6 +52,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 
 /* page */
 #view{max-width:1280px;margin:0 auto;padding:calc(var(--st) + 96px) 32px calc(var(--sb) + 32px)}
+@media (max-width:999px){#view{padding-left:20px;padding-right:20px}}
 .phead{margin:0 0 20px}
 .phead .t{font:300 34px/1.1 var(--font);letter-spacing:-.01em;font-variant-numeric:normal}
 .swap{animation:fade .45s var(--settle)}
@@ -79,7 +80,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .gr{display:flex;align-items:flex-start;gap:4px;min-height:44px;transition:opacity .4s var(--settle)}
 .gr .info{flex:1;padding:11px 0;transition:opacity .35s var(--settle),filter .35s}
 .gr .n{font:400 17px/22px var(--font);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-.gr .tag{font:400 12px var(--font);color:var(--i3);margin-left:6px}
+.gr .tag{white-space:nowrap;font:400 12px var(--font);color:var(--i3);margin-left:6px}
 .wk.narrowcols .ce:not(.wide) .gr .n{font-size:15px;line-height:20px}
 .wk.narrowcols .ce:not(.wide) .gr .info{padding:12px 0}
 .wk.narrowcols .ce:not(.wide) .gr .mk{margin-left:-6px}
@@ -443,13 +444,14 @@ const meas=document.createElement('canvas').getContext('2d');
 function lines(text,w,font){meas.font=font;const words=String(text).split(/\s+/);let n=1,line=0;const sp=meas.measureText(' ').width;
  for(const wd of words){const ww=meas.measureText(wd).width;if(line&&line+sp+ww>w){n++;line=ww}else line=line?line+sp+ww:ww;if(ww>w)n+=Math.floor(ww/w)}return n}
 const F15='15px -apple-system,"SF Pro Text",Inter,system-ui',F17='17px -apple-system,"SF Pro Text",Inter,system-ui',F13='13px -apple-system,"SF Pro Text",Inter,system-ui';
+let G0={small:false};
 function geometry(){
- const vw=document.documentElement.clientWidth,cw=Math.min(vw,1280)-64,labelW=88,gap=8;
+ const vw=document.documentElement.clientWidth,tight=vw<1000,cw=Math.min(vw,1280)-(tight?40:64),labelW=tight?68:88,gap=8;
  const wOpen=1.6,free=cw-labelW-6*gap,unit=free/(5+(ui.open!=null?wOpen:1));
  const cols=[0,1,2,3,4,5].map(c=>Math.floor(ui.open===c?unit*wOpen:unit));
- return{labelW,cols};
+ return{labelW,cols,small:Math.min(...cols.filter((_,i)=>i!==ui.open))<150};
 }
-function goalH(p,c,colW,open){const g=goal(p.goalId),txt=g.name+(c===5?' Sat':''),small=ui.open!=null&&!open,lh=small?20:22;const n=Math.min(2,lines(txt,colW-12-(small?42:48),small?F15:F17));return lh*n+(small?24:22)+(open&&p.note?20:0)}
+function goalH(p,c,colW,open){const g=goal(p.goalId),txt=g.name+(c===5?' Sat':''),small=G0.small&&!open,lh=small?20:22;const n=Math.min(2,lines(txt,colW-12-(small?42:48),small?F15:F17));return lh*n+(small?24:22)+(open&&p.note?20:0)}
 function evH(e,colW,open){return open?18*Math.min(3,lines(e.title+' '+span(e)+(e.date?' Sun':''),colW-12-23,F13))+2:20}
 function cellModel(c,x,colW,rowH,open){
  const goals=[],evs=[];
@@ -478,8 +480,8 @@ function render(){
  if(!ready)return;
  if(!isPad()){$('view').innerHTML=`<div class="narrow"><p>The one-page week is built for iPad first. Open it on your iPad, or go back to the main app here.</p><button class="cap lg" id="nBack">Back to the main app</button></div>`;return}
  const old=$('view').querySelector('.wk'),oldCols=old?.style.gridTemplateColumns,oldRows=old?.style.gridTemplateRows,oldAttrs=old?{open:old.dataset.open,fix:old.dataset.fix,placing:old.dataset.placing}:null;
- const G=geometry(),m=weekMon(),tk=TK(),secs=sections();
- const k1=Math.max(.72,Math.min(1.6,(innerHeight-nonRowH)/secs.reduce((s,x)=>s+ROWH[x.size],0)));
+ const G=geometry();G0=G;const m=weekMon(),tk=TK(),secs=sections();
+ const k1=Math.max(.72,Math.min(2.1,(innerHeight-nonRowH)/secs.reduce((s,x)=>s+ROWH[x.size],0)));
  /* cell models and row heights */
  const model={},rowPx=secs.map(x=>{let h=Math.round(ROWH[x.size]*k1);
   [0,1,2,3,4,5].forEach(c=>{const md=cellModel(c,x,G.cols[c],h,ui.open===c);model[x.id+c]=md;h=Math.max(h,md.need)});
@@ -488,7 +490,7 @@ function render(){
  const rows=[46,...rowPx,footH,36];
  const colsT=[G.labelW,...G.cols].map(n=>n+'px').join(' '),rowsT=rows.map(n=>n+'px').join(' ');
  let s=`<div class="phead${ui.swap?' swap':''}"><div class="t">${rangeT(m)}</div></div>`;
- s+=`<div class="wk${ui.swap?' swap':''}${ui.open!=null?' narrowcols':''}" style="grid-template-columns:${colsT};grid-template-rows:${rowsT}">`;
+ s+=`<div class="wk${ui.swap?' swap':''}${G.small?' narrowcols':''}" style="grid-template-columns:${colsT};grid-template-rows:${rowsT}">`;
  const at=(r,c)=>`grid-row:${r};grid-column:${c}`;
  /* headers */
  for(let c=0;c<6;c++){const ds=colDays(c),now=ds.includes(tk),d0=pd(ds[0]);

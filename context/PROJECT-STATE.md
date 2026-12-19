@@ -51,11 +51,18 @@ Streaks, scores, badges, percentages, totals, progress bars, encouragement, "wel
 |---|---|---|
 | https://k7tj66p7rm-prog.github.io/quad-ii/ | **Main app**: the older 3-page design (Week, Plan, Past). What the user has on their iPad Home Screen. | `localStorage['q2']` |
 | https://k7tj66p7rm-prog.github.io/quad-ii/next/ | **Preview**: the new **one-page week**. This is the direction we're going. Separate data. | `q2next`, settings in `q2next.settings` |
+| https://k7tj66p7rm-prog.github.io/quad-ii/original/ | **Original design, frozen**: a copy of the main app kept as the golden standard for look and feel. No service worker. Shares the main app's data. | `q2` |
 
 - The preview is linked from the main app's ··· menu ("Try the one-page week (preview)").
 - Its own ··· menu has "Bring in my goals from the main app", which copies goals, placements and day notes from `q2`, mapping old time anchors to the new sections.
 - **Latest commit:** `6067a1a` "Rebuild one-page week preview from the main app". The preview was rebuilt by **copying the main app** and changing only the structure, after the first preview's visual quality failed (see §5).
 - **Status:** tested headless at full iPad size (empty / typical / busy, plus every interaction): no errors. **Not yet tried by the user on the real iPad.** The user's verdict on the rebuild is still pending.
+
+### December 2026: preview rebuilt to the brief
+- After a critical design pass (`context/FINDINGS-BANK.md`, about 95 findings), the user decided: **follow DESIGN-LANGUAGE.md everywhere**, even where the main app breaks it, and keep the main app's look as the golden standard (archived at `/original/`).
+- `next/index.html` was rewritten from scratch on branch `claude/pensive-fermi-he6v4u`: brief type (17/15/13/12, 34 Light title), 30px marks in 44px targets, card and raised gradients, Settle and Morph motion, grid tracks that animate instead of being replaced, floating Kept/Full picker below the row, Sat/Sun/Both picker, fixed-day state that dims the rest of the week, goal and section drags with ghosts, a working undo ring, matte toasts at the top, measured panels with a scrim, grouped menu.
+- Rows stretch to fill the screen and shrink to keep the tray visible; cells that overflow show "+N more", which opens the day. While a day is open, the other columns use 15px names.
+- Tested headless at 1180×820, 820×1180, 1366×1024 and 1024×1366, empty, typical and busy, every interaction: no errors. **Not yet tried on the real iPad.** Known limit: in portrait, long one-word goal names hyphenate (Safari) because six columns leave about 56px for a name.
 
 ### The one-page week (preview), how it works
 - **One screen, no tabs.** Plan and Past are gone. The top glass bar holds **‹ This week ›**. The label changes to "Last week", "Next week", "N weeks ago" or "In N weeks", and tapping it returns to this week. The round button (mic) sits beside the bar; ··· is at top right.

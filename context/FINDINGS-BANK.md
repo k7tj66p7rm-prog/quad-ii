@@ -214,6 +214,8 @@ The preview reuses main's styles exactly for everything that already existed: co
 
 ## 8. Decisions needed from you
 
+> **Answered:** follow the brief in every case. The rebuilt preview (December 2026) implements the findings in sections 2 to 7 on that basis. The original design is kept at `/original/` for reference.
+
 These are "shared with main": the main app you love *also* breaks the written rules here. Fixing them only in the preview would make the two apps look different, so each one needs a call.
 
 1. **Grid type scale.** Goal names in the grid are 14px (rule 17) and day headers are 14px (rule 15). Keep main's compact 14px grid as a sanctioned exception, or move to 15/17?
