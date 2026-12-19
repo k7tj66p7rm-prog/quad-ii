@@ -297,7 +297,7 @@ body.touring #toast{opacity:0!important}
  </div>
 </div>
 <div id="menu"><button class="glass" id="mb" aria-label="More"><svg viewBox="0 0 24 24" width="18" height="18" fill="#F2EEE6"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
- <div class="mm glass"><button id="mSample">Load sample weeks</button><button id="mExport">Copy backup (JSON)</button><button id="mImport">Restore from backup</button><button id="mTour">Show me around</button><button id="mIntro">Replay intro</button><button id="mClear">Clear all data</button></div></div>
+ <div class="mm glass"><button id="mSample">Load sample weeks</button><button id="mExport">Copy backup (JSON)</button><button id="mImport">Restore from backup</button><button id="mNext">Try the one-page week (preview)</button><button id="mTour">Show me around</button><button id="mIntro">Replay intro</button><button id="mClear">Clear all data</button></div></div>
 <div id="toast" class="glass"></div>
 
 <script>
@@ -765,6 +765,7 @@ const boot=setTimeout(()=>{if(!ready){ready=true;render(1);0}},10000);
 })();
 actIcon();
 if(location.search.includes('tour')){const w=()=>{if($('boot')||!ready)return setTimeout(w,120);setTimeout(tourStart,300)};w()}
+$('mNext')?.addEventListener('click',()=>{location.href='next/'});
 $('mTour')?.addEventListener('click',()=>{ui.menu=false;$('menu').classList.remove('open');tourStart()});
 }
 </script>
