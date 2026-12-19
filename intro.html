@@ -158,22 +158,6 @@ button:focus-visible{outline:2px solid var(--i2);outline-offset:3px}
  <div class="foot"><button class="skip" id="skip">Skip</button><div class="prog" id="prog"></div><button class="next" id="next" aria-label="Next">Next</button></div>
 </section>
 
-<section class="scene off" id="tut" aria-label="Add your first goal">
- <div class="cap" id="cap"></div>
- <div class="ph" id="ph">
-  <div id="scr"></div>
-  <div class="bar glass" id="bar"><button class="tab on" data-t="week">Week</button><button class="tab" data-t="plan">Plan</button><button class="tab" data-t="past">Past</button></div>
-  <div id="act" class="glass">
-   <div class="ic" id="ic"></div>
-   <div class="pn"><span style="font:500 13px var(--font);color:var(--i2)">New goal</span>
-    <div class="fld" id="fName">Name, such as Gym</div>
-    <div class="seg" id="fLev"><span data-l="2">Kept and Full</span><span data-l="1">One level</span></div>
-    <div class="seg" id="fAnc"><span>Anytime</span><span>Before work</span><span>Morning</span><span>Evening</span></div>
-    <button class="go" id="fAdd">Add goal</button>
-   </div>
-  </div>
- </div>
-</section>
 
 <script>
 {
@@ -276,12 +260,12 @@ function play(){
 }
 let endT;function end(){clearTimeout(endT);endT=setTimeout(()=>{if(stage==='logo')$('tapHint').classList.add('on')},500);autoT=setTimeout(()=>{if(stage==='logo')toPhil()},3200)}
 let autoT;
-function show(id){['logo','phil','tut'].forEach(s=>$(s).classList.toggle('off',s!==id));stage=id}
+function show(id){['logo','phil'].forEach(s=>$(s).classList.toggle('off',s!==id));stage=id}
 $('logo').addEventListener('click',()=>{if(stage==='logo')toPhil()});
 $('vQ').addEventListener('click',()=>{variant='cut';$('vQ').classList.add('on');$('vA').classList.remove('on');restart()});
 $('vA').addEventListener('click',()=>{variant='type';$('vA').classList.add('on');$('vQ').classList.remove('on');restart()});
 $('replay').addEventListener('click',restart);
-function restart(){clearTimeout(autoT);show('logo');setTimeout(play,stage==='logo'?50:600);reset()}
+function restart(){clearTimeout(autoT);show('logo');setTimeout(play,stage==='logo'?50:600)}
 
 /* ---------- philosophy ---------- */
 /* ---------- words ----------
@@ -310,55 +294,13 @@ function card(i){ci=i;cards.forEach((c,j)=>{c.classList.toggle('on',j===i);c.cla
  clearTimeout(ledT);const mk=$('ledMk');if(mk){mk.className='mk';if(cards[i].contains(mk))ledT=setTimeout(()=>mk.className='mk f',900);}
 }
 function toPhil(){clearTimeout(autoT);show('phil');card(0)}
-$('next').addEventListener('click',()=>{if(ci<cards.length-1)card(ci+1);else toTut()});
-$('skip').addEventListener('click',toTut);
+$('next').addEventListener('click',()=>{if(ci<cards.length-1)card(ci+1);else openApp(true)});
+$('skip').addEventListener('click',()=>openApp(true));
 let sx=null;$('phil').addEventListener('pointerdown',e=>sx=e.clientX);
 $('phil').addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)<50)return;if(d<0&&ci<cards.length-1)card(ci+1);if(d>0&&ci>0)card(ci-1)});
 addEventListener('keydown',e=>{if(stage==='phil'){if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft'&&ci>0)card(ci-1)}if(stage==='logo'&&(e.key==='Enter'||e.key===' '))toPhil()});
 
-/* ---------- walkthrough ---------- */
-const I={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
-let step=0,placed=false,added=false,typeT;
-const steps=[
- {h:'Goals are set when you sit down.',p:'Open Plan.',t:()=>document.querySelector('[data-t="plan"]')},
- {h:'Add a goal.',p:'Tap the round button.',t:()=>$('act')},
- {h:'Name it.',p:'Tap the field.',t:()=>$('fName')},
- {h:'Choose how it’s marked.',p:'Kept and Full, or a single Done.',t:()=>$('fLev').children[0]},
- {h:'Choose when.',p:'A rough time is enough. Anytime works too.',t:()=>$('fAnc').children[1]},
- {h:'Add it.',p:'It joins your goals for the week.',t:()=>$('fAdd')},
- {h:'Place it on a day.',p:'Tap Gym, then tap Monday.',t:()=>document.querySelector('.tray .chip')},
- {h:'Place it on a day.',p:'Now tap Monday.',t:()=>document.querySelector('[data-day="Mon"]')},
- {h:(COPY.tutorialEnd||DEFAULT_COPY.tutorialEnd).title,p:(COPY.tutorialEnd||DEFAULT_COPY.tutorialEnd).body,t:()=>null}
-];
-function scr(){
- const tab=document.querySelector('.tab.on').dataset.t;
- if(tab==='week'){$('scr').innerHTML=`<div class="top"><b>This week</b><span>Nothing planned yet</span></div><p style="color:var(--i3);font-size:14px;margin:30px 6px">Goals you plan will appear here, one day at a time.</p>`;return}
- const days=['Mon 21','Tue 22','Wed 23','Thu 24','Fri 25','S² 26·27'];
- $('scr').innerHTML=`<div class="top"><b>Next week</b><span>21–27 Dec</span></div>${days.map(d=>`<div class="pr" data-day="${d.slice(0,3)}"><span class="dl">${d}</span>${placed&&d.startsWith('Mon')?'<span class="chip">Gym</span>':''}</div>`).join('')}<div class="tray">Goals${added?`<span class="chip ${step===7?'sel':''}">Gym</span>`:'<span style="color:var(--i3)">· none yet</span>'}</div>`;
-}
-function paint(){
- document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
- const s=steps[step];$('cap').innerHTML=`<h3>${s.h}</h3><p>${s.p}</p>`;
- if(step===8){$('cap').innerHTML+=`<div class="done" style="margin-top:14px;display:flex;gap:10px;justify-content:center"><button class="skip" id="again">Replay</button><button class="next" id="go">Open Quad II</button></div>`;$('again').onclick=restart;$('go').onclick=openApp}
- const t=s.t();t&&t.classList.add('hl');
-}
-function reset(){step=0;placed=false;added=false;$('act').classList.remove('open');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t==='week'));
- $('fName').className='fld';$('fName').textContent='Name, such as Gym';[...document.querySelectorAll('.seg span')].forEach(x=>x.classList.remove('on'));$('ic').innerHTML=I.mic;scr()}
-function toTut(){show('tut');reset();paint()}
-function adv(){step++;scr();paint()}
-$('ph').addEventListener('click',e=>{
- const s=steps[step],t=s.t&&s.t();if(!t||!(t===e.target||t.contains(e.target)))return;
- e.stopPropagation();
- if(step===0){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='plan'));$('ic').innerHTML=I.plus;adv();return}
- if(step===1){$('act').classList.add('open');setTimeout(adv,450);return}
- if(step===2){const f=$('fName');f.className='fld v';f.innerHTML='<span id="tv"></span><span class="cur"></span>';let i=0;clearInterval(typeT);typeT=setInterval(()=>{$('tv').textContent='Gym'.slice(0,++i);if(i>=3){clearInterval(typeT);setTimeout(adv,350)}},160);return}
- if(step===3||step===4){t.classList.add('on');setTimeout(adv,350);return}
- if(step===5){$('act').classList.remove('open');added=true;setTimeout(()=>{scr();adv()},500);return}
- if(step===6){adv();return}
- if(step===7){placed=true;adv();return}
-});
-
-function openApp(){try{localStorage.setItem('q2.introSeen',new Date().toISOString())}catch(_){}document.body.style.transition='opacity .6s';document.body.style.opacity=0;setTimeout(()=>location.replace('./'),550)}
+function openApp(tour){try{localStorage.setItem('q2.introSeen',new Date().toISOString())}catch(_){}document.body.style.transition='opacity .6s';document.body.style.opacity=0;setTimeout(()=>location.replace(tour?'./?tour':'./'),550)}
 /* boot */
 (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(play,250));
 }

@@ -232,6 +232,26 @@ body.pad #toast.on{translate:-50% 0}
 .welcome p{color:var(--i2);margin:0 0 18px}
 .welcome .cap{height:44px;font-size:14px;margin:0 8px 8px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+
+/* tour */
+#tourL{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s var(--settle)}
+#tourL.on{opacity:1}
+#tourH{position:fixed;box-shadow:0 0 0 200vmax rgba(9,8,8,.7);transition:left .6s var(--settle),top .6s var(--settle),width .6s var(--settle),height .6s var(--settle),border-radius .6s var(--settle)}
+#tourC{position:fixed;left:0;top:0;width:min(320px,calc(100vw - 32px));padding:18px 18px 12px;border-radius:26px;pointer-events:auto;transition:transform .6s var(--settle);background:linear-gradient(#23211F,#1B1A18);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px rgba(0,0,0,.55)}
+#tourC.in{animation:tIn .55s var(--settle)}
+@keyframes tIn{from{opacity:0;filter:blur(4px)}}
+#tourC.nudge{animation:tNudge .5s var(--morph)}
+@keyframes tNudge{30%{scale:1.03}}
+#tourC .tn{font:500 12px var(--font);color:var(--i3);min-height:14px}
+#tourC h3{font:400 19px/1.25 var(--font);margin:4px 0 4px;letter-spacing:-.01em}
+#tourC p{font-size:14px;color:var(--i2);margin:0 0 12px;line-height:1.45}
+#tourC .tf{display:flex;justify-content:space-between;align-items:center}
+#tourC .tf button{height:40px;padding:0 16px;border-radius:20px;font:500 14px var(--font)}
+#tourSkip{color:var(--i3);padding-left:2px!important}
+#tourNext{background:var(--full);color:#141312;transition:opacity .3s}
+#tourNext:disabled{opacity:.3}
+body.touring #toast{opacity:0!important}
+@media (prefers-reduced-motion: reduce){#tourH,#tourC{transition:none}}
 </style>
 </head>
 <body>
@@ -277,7 +297,7 @@ body.pad #toast.on{translate:-50% 0}
  </div>
 </div>
 <div id="menu"><button class="glass" id="mb" aria-label="More"><svg viewBox="0 0 24 24" width="18" height="18" fill="#F2EEE6"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
- <div class="mm glass"><button id="mSample">Load sample weeks</button><button id="mExport">Copy backup (JSON)</button><button id="mImport">Restore from backup</button><button id="mIntro">Replay intro</button><button id="mClear">Clear all data</button></div></div>
+ <div class="mm glass"><button id="mSample">Load sample weeks</button><button id="mExport">Copy backup (JSON)</button><button id="mImport">Restore from backup</button><button id="mTour">Show me around</button><button id="mIntro">Replay intro</button><button id="mClear">Clear all data</button></div></div>
 <div id="toast" class="glass"></div>
 
 <script>
@@ -620,6 +640,112 @@ function loadSample(){
 }
 let dbReadyPast=false;
 
+/* ---------- guided tour ----------
+   Runs on the real app. The screen dims except for one cut-out around what to tap next;
+   every other tap is swallowed until the step is done. Words live in copy.js (tour). */
+const TOUR_DEFAULT=[
+ {id:'plan',title:'Goals are set when you sit down.',body:'Open Plan.'},
+ {id:'add',title:'Add a goal.',body:'Tap the round button.'},
+ {id:'name',title:'Name it.',body:'Type a goal you want this week. Gym, for example.'},
+ {id:'levels',title:'Choose how it’s marked.',body:'Kept and Full gives you two levels. One level is a simple Done.'},
+ {id:'when',title:'Choose when.',body:'A rough time is enough. Anytime works too.'},
+ {id:'save',title:'Add it.',body:'Tap Add goal.'},
+ {id:'pick',title:'Now place it.',body:'Tap {goal} in your goals.'},
+ {id:'days',title:'Tap the days it belongs on.',body:'One day or several.'},
+ {id:'done',title:'Tap Done when it’s placed.',body:'You can keep adding days first.'},
+ {id:'end',title:'That’s your week.',body:'Each evening, open Week and tap a circle: Kept or Full. Leave it blank if that’s the answer.'}
+];
+const tour={on:false,i:0,t0:0,goalId:null,stepAt:0,adv:false};
+function tourSteps(){const c=window.Q2_COPY&&window.Q2_COPY.tour;return TOUR_DEFAULT.map(s=>({...s,...((c&&c[s.id])||{})}))}
+const TS={
+ plan:{el:()=>document.querySelector('[data-tab="plan"]'),ok:()=>ui.tab==='plan'},
+ add:{el:()=>$('act'),ok:()=>ui.panel==='goal'},
+ name:{el:()=>$('gn'),ok:()=>false,next:()=>($('gn')?.value||'').trim().length>0},
+ levels:{el:()=>$('glev'),ok:()=>false,next:()=>true,tapNext:true},
+ when:{el:()=>$('ganc'),ok:()=>false,next:()=>true,tapNext:true},
+ save:{el:()=>$('gs'),ok:()=>{const g=activeGoals().find(g=>new Date(g.createdAt).getTime()>=tour.t0);if(g){tour.goalId=g.id;return true}return false}},
+ pick:{el:()=>document.querySelector(`[data-sel="${tour.goalId}"]`),ok:()=>ui.planSel===tour.goalId},
+ days:{el:()=>[...document.querySelectorAll('.pr.target')],ok:()=>Object.values(S.places).some(p=>p.goalId===tour.goalId&&!p.removedAt)},
+ done:{el:()=>[$('selDone'),...document.querySelectorAll('.pr.target')].filter(Boolean),hole:()=>$('selDone'),ok:()=>!ui.planSel},
+ end:{el:()=>null,ok:()=>false}
+};
+function tourBuild(){
+ if($('tourL'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="tourL" aria-live="polite"><div id="tourH"></div><div id="tourC" role="dialog" aria-label="Guide"><div class="tn" id="tourN"></div><h3 id="tourT"></h3><p id="tourB"></p><div class="tf"><button id="tourSkip">Skip</button><button id="tourNext" class="go">Next</button></div></div></div>`);
+}
+function tourStart(){
+ if(tour.on)return;tourBuild();
+ if(ui.panel)closePanel();ui.menu=false;$('menu').classList.remove('open');ui.planSel=null;ui.picking=null;ui.tab='week';ui.planWeek=1;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='week'));render(1);
+ tour.on=true;tour.i=0;tour.t0=Date.now()-1000;tour.goalId=null;document.body.classList.add('touring');
+ requestAnimationFrame(()=>$('tourL').classList.add('on'));tourShow();logEv('tourStart');requestAnimationFrame(tourTick);
+}
+function tourEnd(how){
+ if(!tour.on)return;tour.on=false;logEv(how==='skip'?'tourSkip':'tourDone',{step:tourSteps()[tour.i].id,ms:Date.now()-tour.t0});
+ $('tourL').classList.remove('on');document.body.classList.remove('touring');
+ try{history.replaceState(null,'',location.pathname)}catch(_){}
+ setTimeout(()=>{$('tourL')?.remove()},700);
+}
+function tourShow(){
+ const s=tourSteps()[tour.i],st=TS[s.id],n=tourSteps().length;
+ const gname=tour.goalId?goal(tour.goalId)?.name:'it';
+ const c=$('tourC');c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+ $('tourN').textContent=s.id==='end'?'':`${tour.i+1} of ${n-1}`;
+ $('tourT').textContent=s.title;$('tourB').textContent=(s.body||'').replace('{goal}',gname);
+ const nx=$('tourNext');nx.style.display=(st.next||s.id==='end')?'':'none';nx.textContent=s.id==='end'?'Finish':st.tapNext?'Keep this':'Next';
+ $('tourSkip').style.visibility=s.id==='end'?'hidden':'';
+ tour.stepAt=Date.now();tour.adv=false;
+ if(s.id==='name')setTimeout(()=>{$('gn')?.focus()},450);
+}
+function tourGo(){if(tour.i<tourSteps().length-1){logEv('tourStep',{step:tourSteps()[tour.i].id,ms:Date.now()-tour.stepAt});tour.i++;tourShow()}}
+function tourEls(){const st=TS[tourSteps()[tour.i].id];const e=st.el();return (Array.isArray(e)?e:[e]).filter(x=>x&&x.isConnected)}
+function tourTick(){
+ if(!tour.on)return;
+ const s=tourSteps()[tour.i],st=TS[s.id];
+ if(!tour.adv&&Date.now()-tour.stepAt>250&&st.ok()){tour.adv=true;setTimeout(tourGo,s.id==='add'?520:380)}
+ if(st.next){const nx=$('tourNext');nx.disabled=!st.next()}
+ // spotlight: the union of the step's targets, padded, with its own corner radius plus the padding
+ const els=st.hole?[st.hole()].filter(Boolean):tourEls(),h=$('tourH'),c=$('tourC');
+ const W=innerWidth,H=innerHeight;
+ if(els.length){
+  let l=1e9,t=1e9,r=-1e9,b=-1e9;els.forEach(e=>{const q=e.getBoundingClientRect();l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)});
+  const pad=10+2*Math.sin((Date.now()-tour.stepAt)/700); // a slow breath, nothing more
+  const rad=parseFloat(getComputedStyle(els[0]).borderRadius)||14;
+  h.style.cssText=`left:${l-pad}px;top:${t-pad}px;width:${r-l+2*pad}px;height:${b-t+2*pad}px;border-radius:${Math.min(rad+pad,(b-t)/2+pad)}px;opacity:1`;
+  // card: below if there's room, else above, else beside
+  const cw=c.offsetWidth,ch=c.offsetHeight,gap=22,P=12;
+  let cy=b+P+gap;if(cy+ch>H-16)cy=t-P-gap-ch;if(cy<16)cy=Math.max(16,(H-ch)/2);
+  let cx=Math.min(W-cw-16,Math.max(16,(l+r)/2-cw/2));
+  if(cy<b+P&&cy+ch>t-P){cx=r+P+gap+cw<W-16?r+P+gap:Math.max(16,l-P-gap-cw)}
+  // never sit on the open panel: go beside it
+  const A=$('act');if(A.classList.contains('open')){const a=A.getBoundingClientRect();
+   if(cx<a.right&&cx+cw>a.left&&cy<a.bottom&&cy+ch>a.top){cx=a.left-gap-cw>=16?a.left-gap-cw:Math.min(W-cw-16,a.right+gap);cy=Math.min(H-ch-16,Math.max(16,(t+b)/2-ch/2))}}
+  cx=Math.round(cx);cy=Math.round(cy);if(cx!==tour.cx||cy!==tour.cy){tour.cx=cx;tour.cy=cy;c.style.transform=`translate(${cx}px,${cy}px)`}
+ }else{
+  h.style.cssText=`left:${W/2}px;top:${H/2}px;width:0;height:0;border-radius:50%;opacity:1`;
+  const cx=Math.round((W-c.offsetWidth)/2),cy=Math.round((H-c.offsetHeight)/2);if(cx!==tour.cx||cy!==tour.cy){tour.cx=cx;tour.cy=cy;c.style.transform=`translate(${cx}px,${cy}px)`}
+ }
+ requestAnimationFrame(tourTick);
+}
+// the gate: during the tour, only the current target(s) and the guide card take input
+function tourAllowed(e){
+ if(e.target.closest?.('#tourC'))return 'card';
+ const st=TS[tourSteps()[tour.i].id];if(!st.el)return false;
+ return tourEls().some(x=>x.contains(e.target))?'target':false;
+}
+['pointerdown','pointerup','click','touchstart','touchend','mousedown','dblclick','contextmenu'].forEach(type=>addEventListener(type,e=>{
+ if(!tour.on)return;const a=tourAllowed(e);
+ if(a==='card'){if(type==='pointerdown'||type==='mousedown'||type==='touchstart')e.stopPropagation();if(type==='click'){e.stopPropagation();const id=e.target.closest('button')?.id;
+   if(id==='tourSkip')tourEnd('skip');
+   if(id==='tourNext'){const s=tourSteps()[tour.i];if(s.id==='end')tourEnd('done');else if(!TS[s.id].next||TS[s.id].next())tourGo()}}return}
+ if(!a){e.preventDefault();e.stopPropagation();if(type==='pointerdown')tourNudge()}
+ else if(type==='click'&&TS[tourSteps()[tour.i].id].tapNext&&e.target.closest('button'))setTimeout(tourGo,350);
+},{capture:true,passive:false}));
+addEventListener('keydown',e=>{if(!tour.on)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return}
+ if(e.key==='Enter'&&e.target.id==='gn'&&tourSteps()[tour.i].id==='name'){e.preventDefault();e.stopPropagation();if(TS.name.next())tourGo()}},true);
+function tourNudge(){const c=$('tourC');c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')}
+
 /* ---------- boot ---------- */
 render();
 lload();
@@ -638,6 +764,8 @@ const boot=setTimeout(()=>{if(!ready){ready=true;render(1);0}},10000);
  }
 })();
 actIcon();
+if(location.search.includes('tour')){const w=()=>{if($('boot')||!ready)return setTimeout(w,120);setTimeout(tourStart,300)};w()}
+$('mTour')?.addEventListener('click',()=>{ui.menu=false;$('menu').classList.remove('open');tourStart()});
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

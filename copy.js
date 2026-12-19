@@ -15,7 +15,9 @@
                      "devices" iPhone for logging, iPad for planning
                      ""        no visual
 
-  tutorialEnd The last screen of the add-a-goal walkthrough.
+  tour        The guided tour on the real app, step by step. Only the title and body
+              change here; what each step asks you to tap stays the same.
+              {goal} is replaced with the name of the goal being added.
 
   Q2_MARK     How the logo finishes: "cut" (geometric ring with a cut tail)
               or "type" (hands over to the font's own Q).
@@ -50,8 +52,46 @@ window.Q2_COPY = {
    body:   "The iPad is for the week ahead. The iPhone takes ten seconds each evening."
   }
  ],
- tutorialEnd: {
-  title: "That’s your week.",
-  body: "Each evening, tap a circle: Kept or Full. Leave it blank if that’s the answer."
+ tour: {
+  plan: {
+   title: "Goals are set when you sit down.",
+   body:  "Open Plan."
+  },
+  add: {
+   title: "Add a goal.",
+   body:  "Tap the round button."
+  },
+  name: {
+   title: "Name it.",
+   body:  "Type a goal you want this week. Gym, for example."
+  },
+  levels: {
+   title: "Choose how it’s marked.",
+   body:  "Kept and Full gives you two levels. One level is a simple Done."
+  },
+  when: {
+   title: "Choose when.",
+   body:  "A rough time is enough. Anytime works too."
+  },
+  save: {
+   title: "Add it.",
+   body:  "Tap Add goal."
+  },
+  pick: {
+   title: "Now place it.",
+   body:  "Tap {goal} in your goals."
+  },
+  days: {
+   title: "Tap the days it belongs on.",
+   body:  "One day or several."
+  },
+  done: {
+   title: "Tap Done when it’s placed.",
+   body:  "You can keep adding days first."
+  },
+  end: {
+   title: "That’s your week.",
+   body:  "Each evening, open Week and tap a circle: Kept or Full. Leave it blank if that’s the answer."
+  }
  }
 };
