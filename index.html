@@ -331,7 +331,7 @@ body.phone .mm{width:calc(100vw - 32px);max-width:320px}
 </div>
 <div id="menu"><button class="glass" id="mb" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="#F2EEE6"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
  <div class="mm glass" role="menu">
-   <div class="mg"><button class="mi" id="mExport">Copy backup</button><button class="mi" id="mImport">Restore from backup</button></div>
+   <div class="mg"><button class="mi" id="mSync" hidden>Sync <span class="v" id="mSyncV">Off</span></button><button class="mi" id="mExport">Copy backup</button><button class="mi" id="mImport">Restore from backup</button></div>
   <div class="mg"><button class="mi" id="mSample">Load sample weeks</button></div>
   <div class="mg mset"><span>Hold speed</span><div class="seg" id="mHold"><button data-h="quick">Quick</button><button data-h="default">Default</button><button data-h="slow">Slow</button></div></div>
   <div class="mg"><button class="mi quiet" id="mClear">Clear all data</button></div>
@@ -391,7 +391,7 @@ const dayName=dk=>DNS[pd(dk).getDay()];
 
 /* ---------- storage and the quiet log (recorded, never shown) ---------- */
 const LS='q2';
-const lsave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}};
+const lsave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}window.Q2SYNC&&Q2SYNC.soon()};
 const lload=()=>{try{const v=JSON.parse(localStorage.getItem(LS));if(v)Object.assign(S,v)}catch(_){}};
 function put(c,id,v){S[c][id]=v;lsave()}
 function del(c,id){delete S[c][id];lsave()}
@@ -456,13 +456,14 @@ function openPanel(kind){
  ui.panel=kind;
  if(kind==='log'){
   $('pn').innerHTML=`<div><div class="ph">Log today</div><input id="vin" autocomplete="off" autocorrect="on" placeholder="Gym full, legs. Mindfulness kept." enterkeyhint="done"><div class="desc">Use the keyboard’s mic to dictate.</div><div class="prev" id="vprev"></div><div class="pa"><button id="vc">Cancel</button><button class="go" id="vl" disabled>Log</button></div></div>`;
+ }else if(kind==='sync'){$('pn').innerHTML=syncPanelHTML();
  }else{
   $('pn').innerHTML=`<div><div class="ph">New goal</div><input id="gn" name="q2-goal-title" autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="false" placeholder="Gym, Read, Call home…" enterkeyhint="done">
    <div class="lab">How it’s marked</div><div class="seg" id="glev"><button data-l="2" class="on">Kept and Full</button><button data-l="1">One level</button></div><div class="desc" id="glevd">Two marks: Kept when you honoured it, Full when you went all the way.</div>
    <div class="pa"><button id="vc">Cancel</button><button class="go" id="gs" disabled>Add goal</button></div></div>`;
  }
  sizePanel();$('act').classList.add('open');$('act').classList.remove('due');$('scrim').classList.add('on');
- const inp=$(kind==='log'?'vin':'gn');inp.focus({preventScroll:true});
+ const inp=$(kind==='log'?'vin':kind==='sync'?(SY.step==='code'?'scode':'sem'):'gn');inp?.focus({preventScroll:true});
 }
 function closePanel(){if(!ui.panel)return;logEv('panelClose',{kind:ui.panel,openMs:Date.now()-panelAt});ui.panel=null;$('act').classList.remove('open');$('scrim').classList.remove('on');document.activeElement?.blur?.();setTimeout(()=>{if(!ui.panel)$('pn').innerHTML=''},450);actIcon(undo?actMode:undefined)}
 
@@ -757,6 +758,7 @@ document.addEventListener('pointerdown',e=>{
 /* ---------- the ··· menu ---------- */
 const setMenu=o=>{ui.menu=o;$('menu').classList.toggle('open',o);$('mb').setAttribute('aria-expanded',o);if(!o&&ui.clear){ui.clear=false;menuSync()}};
 const menuSync=()=>{document.querySelectorAll('#mHold button').forEach(b=>b.classList.toggle('on',b.dataset.h===SET.hold));
+ if($('mSyncV'))$('mSyncV').textContent=window.Q2SYNC?Q2SYNC.label():'Off';
  $('mClear').textContent=ui.clear?'Tap again to clear everything':'Clear all data';$('mClear').classList.toggle('armed',ui.clear)};menuSync();
 $('mb').addEventListener('click',()=>{closePanel();closeFloats();setMenu(!ui.menu);render()});
 $('mSample').addEventListener('click',()=>{setMenu(false);loadSample()});
@@ -902,6 +904,75 @@ function loadSample(){
  ui.swap=true;render();toast('Sample weeks loaded');
 }
 
+
+/* ---------- sync: Supabase, one row per goal, placement and day ----------
+   Sign in with a 6-digit email code on each device. Changes go up within a
+   couple of seconds; the other device pulls them when it opens or comes back. */
+const SB_URL='',SB_KEY='';
+const SY={sess:null,snap:{},last:'1970-01-01T00:00:00Z',at:0,busy:false,err:null,t:null,step:'email',email:'',again:false};
+try{Object.assign(SY,JSON.parse(localStorage.getItem('q2.sync')||'{}'))}catch(_){}
+const sySave=()=>{try{localStorage.setItem('q2.sync',JSON.stringify({sess:SY.sess,snap:SY.snap,last:SY.last,at:SY.at}))}catch(_){}};
+const syOn=()=>!!(SB_URL&&SY.sess);
+async function sbAuth(path,body){
+ const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('Error '+r.status));e.status=r.status;throw e}return j}
+const setSess=j=>{SY.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user?.email||SY.sess?.email||'',uid:j.user?.id||SY.sess?.uid};sySave()};
+async function sbToken(){if(!SY.sess)throw new Error('Signed out');if(Date.now()>SY.sess.exp-60000){try{setSess(await sbAuth('token?grant_type=refresh_token',{refresh_token:SY.sess.rt}))}catch(e){if(e.status>=400&&e.status<500){SY.sess=null;sySave();menuSync()}throw e}}return SY.sess.at}
+async function sbRest(method,q,body,extra={}){
+ const r=await fetch(SB_URL+'/rest/v1/q2_items'+q,{method,cache:'no-store',headers:{apikey:SB_KEY,Authorization:'Bearer '+await sbToken(),'Content-Type':'application/json',...extra},body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error('Sync error '+r.status);return method==='GET'?r.json():null}
+const syItems=()=>{const o={};for(const c of ['goals','places','days'])for(const [id,v] of Object.entries(S[c]||{}))o[c+'|'+id]=JSON.stringify(v);if(S.sections)o['sections|all']=JSON.stringify(S.sections);return o};
+async function syncNow(){
+ if(!syOn()||!navigator.onLine)return;if(SY.busy){SY.again=true;return}SY.busy=true;
+ try{
+  /* pull what changed elsewhere; a change waiting to go up from here wins */
+  const rows=await sbRest('GET',`?select=kind,id,data,deleted,updated_at&updated_at=gt.${encodeURIComponent(SY.last)}&order=updated_at.asc&limit=10000`);
+  const cur=syItems();let changed=false;
+  for(const r of rows){const key=r.kind+'|'+r.id,remote=r.deleted?undefined:JSON.stringify(r.data);
+   if(r.updated_at>SY.last)SY.last=r.updated_at;
+   if(cur[key]!==SY.snap[key]){continue}
+   if(remote!==cur[key]){changed=true;if(r.kind==='sections'){if(!r.deleted)S.sections=r.data}else if(r.deleted)delete S[r.kind][r.id];else S[r.kind][r.id]=r.data}
+   if(remote===undefined)delete SY.snap[key];else SY.snap[key]=remote}
+  if(changed)try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}
+  /* push what changed here */
+  const now=syItems(),up=[];
+  for(const key in now)if(now[key]!==SY.snap[key]){const [kind,id]=key.split('|');up.push({user_id:SY.sess.uid,kind,id,data:JSON.parse(now[key]),deleted:false})}
+  for(const key in SY.snap)if(!(key in now)){const [kind,id]=key.split('|');up.push({user_id:SY.sess.uid,kind,id,data:null,deleted:true})}
+  for(let i=0;i<up.length;i+=400)await sbRest('POST','?on_conflict=user_id,kind,id',up.slice(i,i+400),{Prefer:'resolution=merge-duplicates,return=minimal'});
+  for(const u of up){const key=u.kind+'|'+u.id;if(u.deleted)delete SY.snap[key];else SY.snap[key]=JSON.stringify(u.data)}
+  SY.at=Date.now();SY.err=null;if(changed){logEv('syncPull',{rows:rows.length});render()}
+ }catch(e){SY.err=e.message}
+ finally{SY.busy=false;sySave();menuSync();if(SY.again){SY.again=false;syncSoon()}}
+}
+const syncSoon=()=>{if(!syOn())return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,1500)};
+window.Q2SYNC={soon:syncSoon,now:syncNow,label:()=>syOn()?(SY.err?'Offline':'On'):'Off'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+addEventListener('online',syncNow);
+setInterval(()=>{if(!document.hidden)syncNow()},45000);
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return !t?'not yet':m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+function syncPanelHTML(){
+ if(syOn())return `<div><div class="ph">Sync is on</div><div class="desc">Signed in as ${esc(SY.sess.email)}. Last synced ${ago(SY.at)}.${SY.err?' '+esc(SY.err)+'.':''} Sign in with the same email on your other devices to keep them in step.</div><div class="pa"><button id="sout">Sign out</button><button id="vc">Close</button><button class="go" id="snow">Sync now</button></div></div>`;
+ if(SY.step==='code')return `<div><div class="ph">Enter the code</div><div class="desc">We emailed a 6-digit code to ${esc(SY.email)}. It can take a minute to arrive.</div><input id="scode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" enterkeyhint="done"><div class="desc" id="smsg"></div><div class="pa"><button id="sback">Back</button><button class="go" id="sver" disabled>Sign in</button></div></div>`;
+ return `<div><div class="ph">Sync</div><div class="desc">Keep your iPhone and iPad in step. Sign in with your email on each device; we’ll email you a code.</div><input id="sem" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(SY.email)}" enterkeyhint="send"><div class="desc" id="smsg"></div><div class="pa"><button id="vc">Cancel</button><button class="go" id="ssend" ${/\S+@\S+\.\S+/.test(SY.email)?'':'disabled'}>Send code</button></div></div>`;
+}
+const syRepaint=()=>{$('pn').innerHTML=syncPanelHTML();sizePanel();const i=$('scode')||$('sem');i?.focus({preventScroll:true})};
+act.addEventListener('click',async e=>{
+ if(ui.panel!=='sync')return;const t=e.target.closest('button');if(!t)return;const msg=m=>{if($('smsg')){$('smsg').textContent=m;sizePanel()}};
+ if(t.id==='ssend'){SY.email=$('sem').value.trim();t.disabled=true;msg('Sending…');try{await sbAuth('otp',{email:SY.email,create_user:true});SY.step='code';syRepaint()}catch(err){t.disabled=false;msg('Couldn’t send the code. '+err.message)}}
+ if(t.id==='sback'){SY.step='email';syRepaint()}
+ if(t.id==='sver'){t.disabled=true;msg('Checking…');try{const j=await sbAuth('verify',{type:'email',email:SY.email,token:$('scode').value.trim()});setSess(j);
+   /* first sign-in on this device: sample goals stay behind, everything real merges with the account */
+   for(const c of ['goals','places','days'])for(const [id,v] of Object.entries(S[c]))if(v&&v.sample)delete S[c][id];
+   SY.snap={};SY.last='1970-01-01T00:00:00Z';SY.step='email';lsave();logEv('syncOn');closePanel();toast('Sync is on');await syncNow();render()}
+  catch(err){t.disabled=false;msg('That code didn’t work. Check it, or go back and send a new one.')}}
+ if(t.id==='sout'){SY.sess=null;SY.snap={};sySave();menuSync();closePanel();toast('Signed out. This device keeps its copy.')}
+ if(t.id==='snow'){t.disabled=true;await syncNow();syRepaint()}
+});
+act.addEventListener('input',e=>{if(e.target.id==='sem'){SY.email=e.target.value.trim();$('ssend').disabled=!/\S+@\S+\.\S+/.test(SY.email)}if(e.target.id==='scode'){e.target.value=e.target.value.replace(/\D/g,'');$('sver').disabled=e.target.value.length<6}});
+act.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='sem'&&!$('ssend').disabled){e.preventDefault();$('ssend').click()}if(e.target.id==='scode'&&!$('sver').disabled){e.preventDefault();$('sver').click()}});
+$('mSync').hidden=!SB_URL;
+$('mSync').addEventListener('click',()=>{setMenu(false);openPanel('sync')});
+
 /* ---------- start ---------- */
 lload();
 /* one-time: if the week was set up in the preview and the main data holds only samples, carry it over */
@@ -911,6 +982,7 @@ ready=true;logEv('open',{vw:innerWidth,vh:innerHeight,standalone:!!navigator.sta
 render();actIcon();
 matchMedia('(min-width:760px)').addEventListener('change',()=>{closeFloats();render()});
 try{navigator.storage?.persist?.()}catch(_){}
+syncNow();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
